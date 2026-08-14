@@ -107,3 +107,15 @@ jobs:
             --verify-tag \
             --generate-notes \
             --notes-file notes.md
+
+      # notify-site.yml (release: published) は動かない。GITHUB_TOKEN が起こした
+      # イベントは他のワークフローを起動しない仕様のため、bot が作った Release
+      # では発火しない。ここから直接送る (人が gh release create した場合は
+      # notify-site.yml 側が拾う)
+      - name: Trigger site rebuild
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${{ secrets.SITE_DISPATCH_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/tecolicom/site-www-tecoli-com/dispatches \
+            -d '{"event_type":"site-rebuild"}'
