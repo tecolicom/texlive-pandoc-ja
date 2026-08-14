@@ -68,10 +68,42 @@ jobs:
   tag:
     runs-on: ubuntu-latest
     needs: manifest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # need full history and tags to list commits since the previous tag
+          fetch-depth: 0
+
       - name: Set Git Tag
         run: |
           git tag $NEW_VERSION
           git push --tags
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub's --generate-notes only lists pull requests; this repository
+          # commits straight to main, so build the change list from git log.
+          prev=$(git tag --sort=-v:refname | grep -Fxv "$NEW_VERSION" | head -1)
+          {
+            echo "マルチアーキテクチャ (amd64 / arm64) イメージ。"
+            echo
+            echo "    docker pull $PACKAGE:$NEW_VERSION"
+            echo
+            echo "Docker Hub: https://hub.docker.com/r/$PACKAGE/tags?name=$NEW_VERSION"
+            if [ -n "$prev" ]; then
+              echo
+              echo "## 変更 ($prev から)"
+              echo
+              git log --format='- %s' "$prev..$NEW_VERSION"
+            fi
+          } > notes.md
+          gh release create "$NEW_VERSION" \
+            --title "$NEW_VERSION" \
+            --verify-tag \
+            --generate-notes \
+            --notes-file notes.md
