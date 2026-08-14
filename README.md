@@ -69,8 +69,23 @@ docker pull tecolicom/texlive-pandoc-ja:latest
 特定バージョンを指定する場合:
 
 ```bash
-docker pull tecolicom/texlive-pandoc-ja:v1.22
+docker pull tecolicom/texlive-pandoc-ja:v1.35
 ```
+
+## タグ
+
+| タグ | 内容 |
+|------|------|
+| `latest` | 最新版（マルチアーキテクチャ） |
+| `v1.N` | 各バージョン（マルチアーキテクチャ） |
+| `v1.N-amd64` / `v1.N-arm64` | マニフェスト作成用の中間タグ。通常は使わない |
+
+`v1.N` はビルドごとに採番される（`v1.${{ github.run_number }}`）ため、
+連番に欠けがあることがある（ビルド失敗時に番号が消費される）。
+各バージョンの変更内容は
+[Releases](https://github.com/tecolicom/texlive-pandoc-ja/releases) を参照。
+
+再現性が必要な用途では `latest` ではなくバージョンタグを固定すること。
 
 ## 使い方
 
@@ -98,13 +113,17 @@ docker run --rm -it -v $PWD:/app tecolicom/texlive-pandoc-ja:latest bash
 
 ```yaml
 pdf:
-  image: tecolicom/texlive-pandoc-ja:v1.22
+  image: tecolicom/texlive-pandoc-ja:v1.35
   script:
     - make
   artifacts:
     paths:
       - "*.pdf"
 ```
+
+pandoc-embedz や pantable はイメージに同梱されているので、
+CI 側で改めて `pip install` する必要はない。
+版を上げるときは `image:` のタグを更新する。
 
 ## ビルド
 
@@ -127,10 +146,27 @@ make run              # ビルドしたイメージで対話シェルを起動
 pandoc-embedz は独立したレイヤーとして最後にインストールされるため、
 バージョン更新時は最終レイヤーのみの再ビルドで済む。
 
+ビルド時間の大半は builder ステージの `cabal install pandoc-plot` が占める
+（キャッシュが効かない場合で 15 分前後）。Dockerfile の上の方を変更するほど
+再構築されるレイヤーが増えるので、変更箇所によって所要時間が大きく変わる。
+GitHub Actions のキャッシュは 7 日間未アクセスで消えるため、
+間隔が空いた後の最初のビルドはフルビルドになる。
+
+## リリース
+
+`main` への push で GitHub Actions が動き、ビルド成功時に以下を自動で行う。
+
+1. amd64 / arm64 を並列ビルドして Docker Hub に push
+2. マルチアーキテクチャマニフェストを作成（`v1.N` と `latest`）
+3. git タグ `v1.N` を作成
+4. GitHub Release を作成（変更内容は前タグからのコミットから生成）
+5. [www.tecoli.com](https://www.tecoli.com/updates/) の「新着・更新」へ掲載を通知
+
 ## SEE ALSO
 
 - [Docker Hub](https://hub.docker.com/r/tecolicom/texlive-pandoc-ja)
-- [GitHub](https://github.com/tecolicom/docker-texlive-pandoc-ja)
+- [GitHub](https://github.com/tecolicom/texlive-pandoc-ja)
+- [Releases](https://github.com/tecolicom/texlive-pandoc-ja/releases) — 各バージョンの変更内容
 - [paperist/texlive-ja](https://hub.docker.com/r/paperist/texlive-ja) — TeX Live ベースイメージ
 - [pandoc/core](https://hub.docker.com/r/pandoc/core) — Pandoc ベースイメージ
 
