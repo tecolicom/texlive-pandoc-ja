@@ -121,8 +121,11 @@ RUN apt-get update -y \
     cpanminus \
  && apt-get -y clean \
  && rm -rf /var/lib/apt/lists/*
+# バージョンは固定しない。--mirror-only は 02packages (最新版のみ) で解決する
+# ため、@X.Y で固定すると新版が出た時点で「Found 2.01 which doesn't satisfy
+# == 1.0202」となりビルドが落ちる
 RUN cpanm --mirror https://cpan.metacpan.org/ --mirror-only --notest --quiet  \
-    App::Greple::xlate@1.0202 \
+    App::Greple::xlate \
     && rm -fr ~/.cpanm
 RUN pip3 install --break-system-packages \
     deepl \
