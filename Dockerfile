@@ -127,9 +127,13 @@ RUN apt-get update -y \
 RUN cpanm --mirror https://cpan.metacpan.org/ --mirror-only --notest --quiet  \
     App::Greple::xlate \
     && rm -fr ~/.cpanm
+# httpx は llm が import しているが依存宣言が無い。openai 3.0 が httpx2 に
+# 移行したことで暗黙の供給元が消え、llm 起動時に ModuleNotFoundError になる
+# ため明示的に入れる (llm 側が宣言したら外してよい)
 RUN pip3 install --break-system-packages \
     deepl \
     llm \
+    httpx \
  && PIP_BREAK_SYSTEM_PACKAGES=1 llm install \
     llm-gemini llm-claude-3 llm-perplexity llm-openrouter \
  && pip3 cache purge
