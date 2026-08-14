@@ -1,0 +1,20 @@
+name: Notify site on release
+
+# Release が publish されたら www.tecoli.com を再ビルドして
+# 「新着・更新」に自動掲載させる (site 側の deploy.yml が
+# repository_dispatch: site-rebuild を受ける)
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger site rebuild
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${{ secrets.SITE_DISPATCH_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/tecolicom/site-www-tecoli-com/dispatches \
+            -d '{"event_type":"site-rebuild"}'
