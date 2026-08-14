@@ -9,9 +9,7 @@ RUN cabal update
 RUN cabal install pandoc-plot \
     --install-method=copy \
     --overwrite-policy=always \
-    --installdir=/usr/local/bin \
-    --jobs=1 \
-    --verbose
+    --installdir=/usr/local/bin
 
 #
 # TexLive stage
