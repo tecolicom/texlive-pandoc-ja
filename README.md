@@ -36,9 +36,12 @@ GitHub Actions で両アーキテクチャのイメージをビルドし、マ�
 - [plotly](https://plotly.com/python/) / [kaleido](https://github.com/plotly/Kaleido) — インタラクティブ / 静的グラフ
 - [numpy](https://numpy.org/) / [scipy](https://scipy.org/) / [statsmodels](https://www.statsmodels.org/) — 数値計算・統計
 
-### Excel サポート
+### データソース
 
-- [openpyxl](https://openpyxl.readthedocs.io/) — Excel ファイル（.xlsx）の読み書き（pandoc-embedz のデータソースとして使用）
+pandoc-embedz の extras (`pandoc-embedz[all]`) として導入される。
+
+- [openpyxl](https://openpyxl.readthedocs.io/) — Excel ファイル（.xlsx）の読み書き
+- [sqlite-utils](https://sqlite-utils.datasette.io/) — SQLite の拡張サポート（未導入時は標準ライブラリの `sqlite3` にフォールバック）
 
 ### 図表生成
 
