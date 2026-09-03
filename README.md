@@ -87,6 +87,8 @@ docker pull tecolicom/texlive-pandoc-ja:v1.35
 
 再現性が必要な用途では `latest` ではなくバージョンタグを固定すること。
 
+App::Greple::xlate は Dockerfile の `XLATE_MIN_VERSION` 以上の最新版を収録する。
+
 ## 使い方
 
 ### 基本的な使い方

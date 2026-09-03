@@ -119,12 +119,12 @@ RUN apt-get update -y \
     cpanminus \
  && apt-get -y clean \
  && rm -rf /var/lib/apt/lists/*
-# バージョンは固定しない。--mirror-only は 02packages (最新版のみ) で解決する
-# ため、@X.Y で固定すると新版が出た時点で「Found 2.01 which doesn't satisfy
-# == 1.0202」となりビルドが落ちる
+ARG XLATE_MIN_VERSION=2.02
+# 最低バージョンを保証しつつ、それ以上の新版があれば採用する。
+# @X.Y の完全固定は 02packages に過去版が載らないため使用しない。
 RUN cpanm --mirror https://cpan.metacpan.org/ --mirror-only --notest --quiet  \
-    App::Greple::xlate \
-    && rm -fr ~/.cpanm
+    "App::Greple::xlate~${XLATE_MIN_VERSION}" \
+ && rm -fr ~/.cpanm
 # httpx は llm が import しているが依存宣言が無い。openai 3.0 が httpx2 に
 # 移行したことで暗黙の供給元が消え、llm 起動時に ModuleNotFoundError になる
 # ため明示的に入れる (llm 側が宣言したら外してよい)
