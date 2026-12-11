@@ -52,7 +52,7 @@ pandoc-embedz の extras (`pandoc-embedz[all]`) として導入される。
 
 - [App::Greple::xlate](https://metacpan.org/pod/App::Greple::xlate) — Greple 翻訳モジュール (Perl)
 - [deepl](https://pypi.org/project/deepl/) — DeepL API クライアント (Python)
-- [llm](https://llm.datasette.io/) — 各種 LLM の CLI/Python クライアント（gemini / claude-3 / perplexity / openrouter プラグイン同梱）
+- [llm](https://llm.datasette.io/) — 各種 LLM の CLI/Python クライアント（gemini / anthropic / perplexity / openrouter プラグイン同梱）
 
 ### フォント
 

@@ -145,7 +145,7 @@ RUN pip3 install --break-system-packages \
     httpx \
     "brotli>=1.2" \
  && PIP_BREAK_SYSTEM_PACKAGES=1 llm install \
-    llm-gemini llm-claude-3 llm-perplexity llm-openrouter \
+    llm-gemini llm-anthropic llm-perplexity llm-openrouter \
  && pip3 cache purge
 
 #
