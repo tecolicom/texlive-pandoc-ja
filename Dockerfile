@@ -94,7 +94,12 @@ RUN npm install -g @mermaid-js/mermaid-cli
 #
 # additional package
 #
+# contourpy 1.4 (matplotlib の依存) が numpy>=2.0 を要求するが、apt の
+# numpy 1.26 は RECORD が無く pip で入れ替えられずビルドが止まる。
+# numpy 2 を重ねると numpy 1 向けにビルドされた apt の pandas/scipy/
+# statsmodels が壊れるため、contourpy を 1.4 未満に抑えて numpy 1.26 を保つ
 RUN pip3 install --break-system-packages \
+    "contourpy<1.4" \
     japanize-matplotlib \
     plotly \
     pandocfilters \
@@ -128,10 +133,17 @@ RUN cpanm --mirror https://cpan.metacpan.org/ --mirror-only --notest --quiet  \
 # httpx は llm が import しているが依存宣言が無い。openai 3.0 が httpx2 に
 # 移行したことで暗黙の供給元が消え、llm 起動時に ModuleNotFoundError になる
 # ため明示的に入れる (llm 側が宣言したら外してよい)
+# brotli は apt の python3-brotli (1.1.0, python3-fonttools の依存) が入って
+# いるが、httpx2 の展開処理は brotli 1.2 以降の API (output_buffer_limit 引数)
+# を使うため、brotli 圧縮で返るストリーミングなしの応答で TypeError になり
+# "Connection error." と報告される。apt 版は matplotlib が依存していて apt
+# では消せないので、pip で新しい版を /usr/local 側に入れる (このとき pip が
+# apt 版の brotli.py と egg-info を消すが、dpkg 上はインストール済みのまま)
 RUN pip3 install --break-system-packages \
     deepl \
     llm \
     httpx \
+    "brotli>=1.2" \
  && PIP_BREAK_SYSTEM_PACKAGES=1 llm install \
     llm-gemini llm-claude-3 llm-perplexity llm-openrouter \
  && pip3 cache purge
@@ -150,7 +162,10 @@ RUN echo '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > /root/puppetee
 #
 # pandoc-embedz (separate layer for quick updates)
 #
+# pandas 3.1 以降は numpy>=2.0.2 を要求し、apt の numpy 1.26 を入れ替え
+# られずに止まるため 3.0 系に抑える (上の contourpy と同じ理由)
 RUN pip3 install --break-system-packages \
+    "pandas<3.1" \
     pandoc-embedz[all]==1.0.0 \
  && pip3 cache purge
 
