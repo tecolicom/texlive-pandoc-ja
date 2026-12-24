@@ -1,12 +1,22 @@
 #
+# Base image, and the version of pandoc in it
+#
+FROM "pandoc/core:latest-ubuntu" AS core
+RUN pandoc --version | sed -n '1s/^pandoc //p' > /pandoc-version
+
+#
 # Builder stage for pandoc-plot
 #
+# フィルターは pandoc 本体と pandoc-types の版が合わないと動かないので、
+# 最新の pandoc ではなく、ベースイメージの pandoc と同じ版でビルドする
 FROM "haskell:9.10" AS builder
 RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     && apt-get clean
 RUN cabal update
+COPY --from=core /pandoc-version /
 RUN cabal install pandoc-plot \
+    --constraint="pandoc == $(cat /pandoc-version)" \
     --install-method=copy \
     --overwrite-policy=always \
     --installdir=/usr/local/bin
