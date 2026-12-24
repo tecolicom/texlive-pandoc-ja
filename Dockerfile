@@ -176,7 +176,7 @@ RUN echo '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > /root/puppetee
 # られずに止まるため 3.0 系に抑える (上の contourpy と同じ理由)
 RUN pip3 install --break-system-packages \
     "pandas<3.1" \
-    pandoc-embedz[all]==1.0.0 \
+    pandoc-embedz[all]==1.1.0 \
  && pip3 cache purge
 
 ENTRYPOINT []
